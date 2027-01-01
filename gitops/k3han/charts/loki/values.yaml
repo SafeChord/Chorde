@@ -28,6 +28,11 @@ loki:
         region: ap-northeast-1
         s3ForcePathStyle: false
 
+    # Every run lists each daily index table once, and the object store bills
+    # the LISTs. At the default 10m they were 96% of the S3 bill (Chorde#8).
+    compactor:
+      compaction_interval: 2h
+
     # The chart reads the ruler from rulerConfig; rules sit under the tenant
     # directory, `fake` while auth is disabled (the loki-rules mount below).
     rulerConfig:
