@@ -21,15 +21,19 @@ loki:
     storage:
       type: s3
       bucketNames:
-        chunks: amzn-loki-s3-jp
-        ruler: amzn-loki-s3-jp
-        admin: amzn-loki-s3-jp
+        chunks: k3han-loki
+        ruler: k3han-loki
+        admin: k3han-loki
       s3:
-        region: ap-northeast-1
+        # Cloudflare R2. The endpoint holds the account id, which this public
+        # repository does not state; Loki expands it from the environment.
+        endpoint: ${R2_ENDPOINT}
+        region: auto
         s3ForcePathStyle: false
 
     # Every run lists each daily index table once, and the object store bills
-    # the LISTs. At the default 10m they were 96% of the S3 bill (Chorde#8).
+    # the LISTs. At the default 10m they were 96% of the S3 bill (Chorde#8),
+    # and on R2 they alone would pass the free tier.
     compactor:
       compaction_interval: 2h
 
@@ -101,13 +105,18 @@ loki:
       - name: AWS_ACCESS_KEY_ID
         valueFrom:
           secretKeyRef:
-            name: s3-secret
-            key: s3_access_key
+            name: r2-secret
+            key: r2_access_key
       - name: AWS_SECRET_ACCESS_KEY
         valueFrom:
           secretKeyRef:
-            name: s3-secret
-            key: s3_secret_key
+            name: r2-secret
+            key: r2_secret_key
+      - name: R2_ENDPOINT
+        valueFrom:
+          secretKeyRef:
+            name: r2-secret
+            key: r2_endpoint
     resources:
       requests:
         cpu: 500m
